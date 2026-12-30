@@ -41,7 +41,7 @@ obligatoria para que el sitio arranque, pero sin ellas dos cosas no funcionan:
 
 | Variable | Para qué |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | URL pública. Sin ella, el Open Graph y la canónica apuntan a `localhost` |
+| `NEXT_PUBLIC_SITE_URL` | URL pública. Sin ella se usa el dominio de producción de Vercel |
 | `RESEND_API_KEY` | Envío del formulario de contacto |
 | `CONTACT_TO_EMAIL` | A dónde llegan los mensajes (por defecto, el email del CV) |
 | `CONTACT_FROM_EMAIL` | Remitente (por defecto `onboarding@resend.dev`) |

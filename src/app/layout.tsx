@@ -14,7 +14,11 @@ const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
 });
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+// Sin dominio propio configurado, vale el de producción que da Vercel.
+const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const site =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (vercel ? `https://${vercel}` : "http://localhost:3000");
 const es = DICTIONARIES.es;
 
 export const metadata: Metadata = {
