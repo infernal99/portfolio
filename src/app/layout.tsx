@@ -1,36 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Barlow_Condensed, Chakra_Petch } from "next/font/google";
+import { Bricolage_Grotesque } from "next/font/google";
 import { LangProvider } from "@/components/lang-provider";
 import { SmoothScroll } from "@/components/smooth-scroll";
-import { LapProgress } from "@/components/lap-progress";
 import { Nav } from "@/components/nav";
 import { DICTIONARIES, PROFILE } from "@/lib/content";
 import "./globals.css";
 
-// Titulares: condensada y pesada, en cursiva, como el rotulado de una
-// retransmisión de F1 o MotoGP. Solo se cargan los pesos y estilos que se usan.
-const display = Barlow_Condensed({
+// Una sola familia variable: el eje de anchura da la letra estrecha de cartel.
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["700", "800", "900"],
-  style: ["italic"],
+  axes: ["wdth", "opsz"],
   display: "swap",
-  variable: "--font-barlow-condensed",
-});
-
-// Cuerpo de texto: la hermana "normal" de la anterior, para que casen.
-const sans = Barlow({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-  variable: "--font-barlow",
-});
-
-// Rótulos: angulosa y técnica, como la telemetría de un monoplaza.
-const mono = Chakra_Petch({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  display: "swap",
-  variable: "--font-chakra-petch",
+  variable: "--font-bricolage",
 });
 
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -73,7 +54,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f2fcf9",
+  themeColor: "#ffffff",
   colorScheme: "light",
 };
 
@@ -81,14 +62,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
-      <body className="antialiased">
+    <html lang="es" className={bricolage.variable}>
+      <body>
         <LangProvider>
           <SmoothScroll />
-          <LapProgress />
-          <a className="skip-link label" href="#main">
-            Saltar al contenido
-          </a>
           <Nav />
           <main id="main">{children}</main>
         </LangProvider>

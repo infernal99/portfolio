@@ -1,11 +1,11 @@
 import { ImageResponse } from "next/og";
-import { PROFILE } from "@/lib/content";
+import { DICTIONARIES, PROFILE, PROJECTS } from "@/lib/content";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Ian Monfil — Desarrollador Fullstack";
+export const alt = DICTIONARIES.es.meta.title;
 
-/** Tarjeta para compartir: misma paleta y misma jerarquía que el hero. */
+/** Tarjeta para compartir: el nombre sobre los tres carteles, como la portada. */
 export default function OpengraphImage() {
   return new ImageResponse(
     (
@@ -15,59 +15,34 @@ export default function OpengraphImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
-          background: "linear-gradient(135deg, #f2fcf9 0%, #d6f5e8 55%, #cdebfb 100%)",
-          color: "#04283a",
-          padding: "72px 80px",
-          fontFamily: "sans-serif", fontWeight: 800,
+          background: "#fff",
+          color: "#111",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            fontSize: 22,
-            letterSpacing: "0.18em",
-            textTransform: "uppercase",
-            color: "#0b3b52",
-            fontFamily: "monospace",
-          }}
-        >
-          <span>Desarrollador Fullstack</span>
-          <span>Barcelona</span>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 168, lineHeight: 0.9, letterSpacing: "-0.03em" }}>
-            IAN
+        <div style={{ display: "flex", flexDirection: "column", padding: "48px 56px", flex: 1 }}>
+          <div style={{ fontSize: 210, fontWeight: 800, letterSpacing: "-0.06em", lineHeight: 1 }}>
+            {PROFILE.name}
           </div>
-          <div
-            style={{
-              fontSize: 168,
-              lineHeight: 0.9,
-              letterSpacing: "-0.03em",
-              color: "#0a52d6",
-            }}
-          >
-            MONFIL
-          </div>
+          <div style={{ fontSize: 38, marginTop: 20 }}>{DICTIONARIES.es.hero.role}</div>
         </div>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            fontSize: 24,
-            color: "#0b3b52",
-          }}
-        >
-          <span style={{ maxWidth: 620 }}>
-            Construyo productos digitales de principio a fin.
-          </span>
-          <span style={{ fontFamily: "monospace", fontSize: 20 }}>
-            {PROFILE.githubHandle}
-          </span>
+        <div style={{ display: "flex", height: 210 }}>
+          {PROJECTS.map((p) => (
+            <div
+              key={p.id}
+              style={{
+                display: "flex",
+                flex: 1,
+                padding: "32px 36px",
+                fontSize: 48,
+                fontWeight: 800,
+                letterSpacing: "-0.03em",
+                background: p.color,
+                color: p.ink,
+              }}
+            >
+              {p.name}
+            </div>
+          ))}
         </div>
       </div>
     ),

@@ -57,11 +57,10 @@ export function ContactDialog({
   return (
     <dialog
       ref={ref}
-      data-saturated
       aria-labelledby="contact-dialog-title"
       // m-auto no es decorativo: el preflight de Tailwind pone margin:0 a todo,
       // y el <dialog> se centra con margin:auto. Sin él se queda en la esquina.
-      className="contact-dialog m-auto max-h-[calc(100dvh-2rem)] w-[min(38rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-paper/40 bg-azure p-0 text-paper shadow-2xl shadow-ink/50 backdrop:bg-ink/60 backdrop:backdrop-blur-sm"
+      className="contact-dialog m-auto max-h-[calc(100dvh-2rem)] w-[min(38rem,calc(100vw-2rem))] overflow-y-auto bg-lime p-0 text-black backdrop:bg-black/70"
       // El cierre nativo por Escape se cancela: cerramos por estado, arriba.
       onCancel={(event) => {
         event.preventDefault();
@@ -73,25 +72,25 @@ export function ContactDialog({
         if (event.target === ref.current) onClose();
       }}
     >
-      <div className="flex items-start justify-between gap-6 border-b border-paper/30 px-6 py-5 sm:px-8">
+      <div className="flex items-start justify-between gap-6 px-6 pt-6 sm:px-8">
         <h2
           id="contact-dialog-title"
-          className="font-mono text-base uppercase tracking-[0.16em] text-paper sm:text-lg"
+          className="poster-type text-6xl"
         >
-          {t.contact.form.heading}
+          {t.contact.write}
         </h2>
         <button
           type="button"
           onClick={onClose}
-          aria-label={t.nav.close}
-          className="-mr-2 -mt-1 rounded-md px-2 py-1 text-3xl leading-none text-paper transition-colors hover:text-volt"
+          aria-label={t.contact.close}
+          className="-mr-2 -mt-2 cursor-pointer px-3 py-1 text-4xl leading-none"
         >
           ×
         </button>
       </div>
 
       <div className="px-6 py-7 sm:px-8">
-        <ContactForm showHeading={false} />
+        <ContactForm />
       </div>
     </dialog>
   );

@@ -8,7 +8,7 @@ import { PROFILE } from "@/lib/content";
 
 const INITIAL: ContactState = { code: null };
 
-export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
+export function ContactForm() {
   const { t } = useLang();
   const copy = t.contact.form;
   const [state, action] = useActionState(sendContact, INITIAL);
@@ -22,21 +22,16 @@ export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
     error === "not_configured" || error === "send_failed";
 
   const field =
-    "mt-2 w-full rounded-md border border-paper/50 bg-ink/25 px-4 py-3 text-paper placeholder:text-paper/60 transition-colors focus:border-volt focus:outline-none focus:ring-1 focus:ring-volt";
+    "mt-1.5 w-full border-2 border-black bg-white px-4 py-3 text-black";
 
   return (
     <div>
-      {showHeading && (
-        <h3 className="font-mono text-base uppercase tracking-[0.16em] text-paper/75 sm:text-lg">
-          {copy.heading}
-        </h3>
-      )}
-      <p className="max-w-[46ch] text-sm text-paper/90">{copy.intro}</p>
+      <p className="text-lg">{copy.intro}</p>
 
       <form action={action} className="mt-6">
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor={`${ids}-name`} className="label text-paper">
+            <label htmlFor={`${ids}-name`} className="font-bold">
               {copy.name}
             </label>
             <input
@@ -50,7 +45,7 @@ export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
             />
           </div>
           <div>
-            <label htmlFor={`${ids}-email`} className="label text-paper">
+            <label htmlFor={`${ids}-email`} className="font-bold">
               {copy.email}
             </label>
             <input
@@ -66,7 +61,7 @@ export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
         </div>
 
         <div className="mt-5">
-          <label htmlFor={`${ids}-message`} className="label text-paper">
+          <label htmlFor={`${ids}-message`} className="font-bold">
             {copy.message}
           </label>
           <textarea
@@ -98,17 +93,17 @@ export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
 
           {/* aria-live: quien use lector de pantalla se entera del resultado
               sin tener que ir a buscarlo. */}
-          <p aria-live="polite" className="text-sm">
-            {sent && <span className="text-volt">{copy.ok}</span>}
+          <p aria-live="polite">
+            {sent && <span className="font-bold">{copy.ok}</span>}
             {error && (
-              <span className="text-paper">
+              <span className="font-bold">
                 {copy.errors[error]}
                 {offerFallback && (
                   <>
                     {" "}
                     <a
                       href={`mailto:${PROFILE.email}`}
-                      className="underline decoration-paper/40 underline-offset-4 transition-colors hover:text-volt hover:decoration-volt"
+                      className="underline underline-offset-4"
                     >
                       {PROFILE.email}
                     </a>
@@ -130,7 +125,7 @@ function SubmitButton({ label, pending }: { label: string; pending: string }) {
     <button
       type="submit"
       disabled={status.pending}
-      className="label slant bg-volt py-3.5 pl-8 pr-11 text-ink transition-opacity hover:opacity-85 disabled:opacity-60"
+      className="cursor-pointer bg-black px-7 py-4 font-bold text-white disabled:opacity-60"
     >
       {status.pending ? pending : label}
     </button>

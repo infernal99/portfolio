@@ -8,16 +8,13 @@
  * animado quede visible y compone cada color de texto —con su transparencia—
  * sobre el fondo efectivo. Falla (y lo lista) todo lo que no llegue a AA:
  * 4,5:1 para texto normal y 3:1 para texto grande.
- *
- * El degradado del cierre se mide contra sus dos extremos (azure y teal) y se
- * queda el peor. Si cambias esos colores en globals.css, cámbialos aquí.
  */
 import puppeteer from "puppeteer-core";
 const width = Number(process.argv[2] ?? 1440);
 const browser = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: "shell" });
 const page = await browser.newPage();
 await page.setViewport({ width, height: 900 });
-await page.goto("http://localhost:3210/", { waitUntil: "networkidle2" });
+await page.goto("http://localhost:3210/", { waitUntil: "load" });
 await new Promise((r) => setTimeout(r, 2000));
 // Recorre la página para que todo lo animado al entrar quede visible.
 await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); await new Promise((r) => setTimeout(r, 800)); });
@@ -30,17 +27,15 @@ const res = await page.evaluate(() => {
   const L = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + [0.2126, 0.7152, 0.0722][i] * v, 0);
   const ratio = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-  // Fondo efectivo: apila los fondos translúcidos hasta dar con uno opaco. Los
-  // degradados se miden contra sus dos extremos y se queda el peor caso.
+  // Fondo efectivo: apila los fondos translúcidos hasta dar con uno opaco. 
   function backgrounds(el) {
     const stack = [];
     for (let n = el; n; n = n.parentElement) {
       const cs = getComputedStyle(n);
-      if (cs.backgroundImage.includes("gradient") && n.id === "contact") return [[10, 82, 214, 1], [0, 105, 91, 1]];
       const c = rgba(cs.backgroundColor);
       if (c[3] > 0) { stack.push(c); if (c[3] === 1) break; }
     }
-    let base = [242, 252, 249, 1];
+    let base = [255, 255, 255, 1];
     for (const c of stack.reverse()) base = over(c, base);
     return [base];
   }

@@ -33,13 +33,13 @@ export function SmoothScroll() {
       const anchor = (event.target as HTMLElement | null)?.closest?.(
         'a[href^="#"]',
       ) as HTMLAnchorElement | null;
-      if (!anchor) return;
+      if (!anchor || anchor.classList.contains("skip-link")) return;
       const id = anchor.getAttribute("href")?.slice(1);
       if (!id) return;
       const target = document.getElementById(id);
       if (!target) return;
       event.preventDefault();
-      lenis.scrollTo(target, { offset: 0, duration: 1.2 });
+      lenis.scrollTo(target, { duration: 1.2 });
     };
 
     document.addEventListener("click", onClick);

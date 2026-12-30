@@ -1,107 +1,75 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useLang } from "@/components/lang-provider";
-import { MILESTONES, PERIODS } from "@/lib/content";
-import { MaskedLines, Reveal } from "@/components/motion-primitives";
+import { AXIS, MILESTONES, type Milestone } from "@/lib/content";
+
+const SPAN = AXIS.end - AXIS.start;
+const YEARS = Array.from({ length: SPAN }, (_, i) => AXIS.start + i);
+const percent = (year: number) => ((year - AXIS.start) / SPAN) * 100;
+
+const BAR: Record<Milestone["kind"], string> = {
+  education: "bg-pink",
+  work: "bg-black",
+  studio: "bg-blue",
+};
 
 /**
- * Trayectoria: una línea temporal vertical, un hito por paso.
- *
- * Antes esto era una fila que avanzaba en horizontal con el scroll. Se leía
- * mal: cualquier gesto mínimo desplazaba el texto que estabas leyendo, y en
- * los extremos la fila se movía sin que hubiera nada nuevo que ver. La página
- * ya se recorre de arriba abajo; la línea temporal ahora hace lo mismo, y lo
- * único que reacciona al scroll es el raíl, que se va dibujando por detrás.
+ * Trayectoria sobre un eje de años. Las barras se solapan porque así fue:
+ * estudios, prácticas y estudio propio a la vez.
  */
 export function Path() {
-  const { t, lang } = useLang();
-  const reduced = useReducedMotion();
-  const listRef = useRef<HTMLOListElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: listRef,
-    // De cuando la lista entra por abajo a cuando su final llega al centro:
-    // el raíl termina de dibujarse justo con el último hito.
-    offset: ["start 85%", "end 60%"],
-  });
-  const railScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const { t } = useLang();
 
   return (
-    <section
-      id="path"
-      aria-label={t.nav.sections.path}
-      className="relative bg-paper px-5 py-28 sm:px-8 lg:px-14 lg:pr-32 lg:py-40"
-    >
-      <div className="grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
-        {/* El encabezado acompaña al recorrido en vez de desaparecer al inicio. */}
-        <header className="lg:sticky lg:top-32 lg:self-start">
-          <Reveal>
-            <p className="label text-azure">{t.path.label}</p>
-          </Reveal>
-          <h2 className="font-display mt-4 max-w-[12ch] text-[clamp(3.2rem,8.5vw,7rem)]">
-            <MaskedLines lines={[t.path.title]} />
-          </h2>
-          <Reveal delay={0.12}>
-            <p className="mt-6 max-w-[42ch] text-ink/70">{t.path.intro}</p>
-          </Reveal>
-        </header>
+    <section id="path" className="relative bg-white px-4 py-24 sm:px-8 lg:px-10 lg:py-36">
+      <h2 className="poster-text max-w-[21ch] text-[clamp(2.6rem,6.6vw,6.6rem)]">
+        {t.path.lines.join(" ")}
+      </h2>
 
-        <ol ref={listRef} className="relative">
-          {/* Raíl: la línea gris está siempre; la ámbar se dibuja al bajar. */}
-          <span
-            aria-hidden="true"
-            className="absolute bottom-2 left-[7px] top-2 w-px bg-ink/15"
-          />
-          <motion.span
-            aria-hidden="true"
-            className="absolute bottom-2 left-[7px] top-2 w-px origin-top bg-azure"
-            style={reduced ? { scaleY: 1 } : { scaleY: railScale }}
-          />
+      <div className="mt-20 lg:mt-32">
+        <div
+          aria-hidden="true"
+          className="sticky top-(--header) z-10 grid grid-cols-5 bg-white py-3 text-lg font-bold lg:pl-[42%] lg:text-2xl"
+        >
+          {YEARS.map((year) => (
+            <span key={year}>{year}</span>
+          ))}
+        </div>
 
-          {MILESTONES.map((milestone, i) => {
+        <ol>
+          {MILESTONES.map((milestone) => {
             const copy = t.path.items[milestone.id];
-            const isProduct = milestone.kind === "product";
+            const left = percent(milestone.from);
 
             return (
-              <motion.li
+              <li
                 key={milestone.id}
-                className="relative pb-14 pl-10 last:pb-0 sm:pl-12"
-                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-12% 0px -12% 0px" }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="border-t-2 border-black py-6 lg:grid lg:grid-cols-[42%_1fr] lg:items-center lg:py-7"
               >
-                {/* El punto tapa el raíl: por eso lleva anillo del color del
-                    fondo, para que la línea no se vea cruzarlo por detrás. */}
-                <span
-                  aria-hidden="true"
-                  className={`absolute left-0 top-1.5 h-[15px] w-[15px] rounded-full ring-4 ring-paper ${
-                    isProduct ? "bg-azure" : "bg-teal"
-                  }`}
-                />
-
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <span className="label tabular-nums text-ink/70">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="label text-azure">
-                    {PERIODS[lang][milestone.id]}
-                  </span>
-                  <span className="label text-ink/75">
-                    {t.path.kinds[milestone.kind]}
-                  </span>
+                <div className="lg:pr-12">
+                  <h3 className="text-2xl font-bold leading-tight tracking-[-0.02em]">
+                    {copy.title}
+                  </h3>
+                  <p className="mt-1.5">
+                    {copy.place}. {copy.period}.
+                  </p>
+                  <p className="mt-2 max-w-[48ch] leading-relaxed">{copy.detail}</p>
                 </div>
-
-                <h3 className="font-display mt-3 text-balance text-[clamp(1.9rem,3.3vw,2.8rem)] leading-[0.95]">
-                  {copy.title}
-                </h3>
-                <p className="mt-1.5 text-sm text-ink/75">{milestone.place}</p>
-                <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-ink/75">
-                  {copy.detail}
-                </p>
-              </motion.li>
+                <div className="relative mt-5 h-6 overflow-hidden lg:mt-0 lg:h-16" aria-hidden="true">
+                  <motion.div
+                    className={`absolute inset-y-0 origin-left ${BAR[milestone.kind]}`}
+                    style={{
+                      left: `${left}%`,
+                      width: `${percent(milestone.to ?? AXIS.end) - left}%`,
+                    }}
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: 1 }}
+                    viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+                    transition={{ duration: 0.9, ease: [0.2, 0.9, 0.25, 1] }}
+                  />
+                </div>
+              </li>
             );
           })}
         </ol>
